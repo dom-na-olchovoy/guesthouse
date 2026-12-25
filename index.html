@@ -1,1247 +1,197 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Гостевой дом на Ольховой | Тульский, Адыгея</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        /* Запрет горизонтального скролла */
-        html, body {
-            overflow-x: hidden;
-            width: 100%;
-            position: relative;
-        }
-        
-        /* Анимации */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .animate-fadeInUp {
-            animation: fadeInUp 0.8s ease-out forwards;
-        }
-
-        .animate-float {
-            animation: float 3s ease-in-out infinite;
-        }
-
-        /* Плавное появление при скролле */
-        .scroll-reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease-out;
-        }
-
-        .scroll-reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Hover-эффекты */
-        .hover-lift {
-            transition: all 0.3s ease;
-        }
-
-        .hover-lift:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-        }
-
-        /* Градиентный текст */
-        .gradient-text {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* ГЛАВНЫЙ ЭКРАН С СЛАЙД-ШОУ */
-        .hero-section {
-            position: relative;
-            height: 100vh;
-            overflow: hidden;
-            width: 100%;
-        }
-
-        .hero-slide {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-size: cover;
-            background-position: center;
-            opacity: 0;
-            transition: opacity 1.5s ease-in-out;
-            z-index: 1;
-        }
-
-        .hero-slide.active {
-            opacity: 1;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(
-                to bottom,
-                rgba(0, 0, 0, 0.5) 0%,
-                rgba(0, 0, 0, 0.4) 50%,
-                rgba(0, 0, 0, 0.6) 100%
-            );
-            z-index: 2;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 3;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: white;
-            padding: 0 1rem;
-        }
-
-        /* Индикаторы слайдов */
-        .slide-indicators {
-            position: absolute;
-            bottom: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 10px;
-            z-index: 4;
-        }
-
-        .slide-indicator {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.5);
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .slide-indicator.active {
-            background: white;
-            width: 40px;
-            border-radius: 6px;
-        }
-
-        /* Карточки отзывов */
-        .review-card {
-            transition: all 0.3s ease;
-        }
-
-        .review-card:hover {
-            transform: scale(1.03);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Кнопки */
-        .btn-primary {
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-primary::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        .btn-primary:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        /* Сезонная цена */
-        .seasonal-badge {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
-        }
-
-        /* ГАЛЕРЕЯ ВЕЕРОМ - адаптировано для мобильных */
-        .photo-stack {
-            position: relative;
-            width: 280px;
-            height: 200px;
-            margin: 0 auto;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .photo-stack:hover {
-            transform: scale(1.05);
-        }
-
-        .photo-stack-item {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            background-size: cover;
-            background-position: center;
-        }
-
-        /* Эффект веера только на десктопе */
-        @media (min-width: 768px) {
-            .photo-stack:hover .photo-stack-item:nth-child(1) {
-                transform: rotate(-15deg) translateX(-30px);
-            }
-
-            .photo-stack:hover .photo-stack-item:nth-child(2) {
-                transform: rotate(-5deg) translateX(-15px);
-            }
-
-            .photo-stack:hover .photo-stack-item:nth-child(3) {
-                transform: rotate(5deg) translateX(15px);
-            }
-
-            .photo-stack:hover .photo-stack-item:nth-child(4) {
-                transform: rotate(15deg) translateX(30px);
-            }
-        }
-
-        .photo-stack-label {
-            position: absolute;
-            bottom: -40px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: white;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-weight: bold;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            white-space: nowrap;
-        }
-
-        /* МОДАЛЬНОЕ ОКНО ГАЛЕРЕИ */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.95);
-            animation: fadeIn 0.3s ease;
-            overflow: hidden;
-        }
-
-        .modal.active {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .modal-content {
-            position: relative;
-            max-width: 95%;
-            max-height: 90vh;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-image {
-            max-width: 100%;
-            max-height: 85vh;
-            border-radius: 12px;
-            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
-            object-fit: contain;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            color: white;
-            font-size: 40px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            z-index: 10;
-            background: rgba(0, 0, 0, 0.5);
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-close:hover {
-            color: #10b981;
-            transform: rotate(90deg);
-        }
-
-        .modal-nav {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            color: white;
-            font-size: 40px;
-            font-weight: bold;
-            cursor: pointer;
-            padding: 15px;
-            transition: all 0.3s;
-            user-select: none;
-            z-index: 10;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-nav:hover {
-            color: #10b981;
-            transform: translateY(-50%) scale(1.2);
-        }
-
-        .modal-prev {
-            left: 10px;
-        }
-
-        .modal-next {
-            right: 10px;
-        }
-
-        .modal-counter {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: white;
-            font-size: 16px;
-            background: rgba(0, 0, 0, 0.7);
-            padding: 8px 20px;
-            border-radius: 20px;
-            z-index: 10;
-        }
-
-        .modal-title {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: white;
-            font-size: 20px;
-            font-weight: bold;
-            z-index: 10;
-            text-align: center;
-            max-width: 80%;
-        }
-
-        /* КАРУСЕЛЬ ОТЗЫВОВ */
-        .reviews-carousel {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .reviews-track {
-            display: flex;
-            gap: 1.5rem;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scroll-behavior: smooth;
-            padding: 1rem 0.5rem 2rem 0.5rem;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-        }
-
-        .reviews-track::-webkit-scrollbar {
-            display: none;
-        }
-
-        .reviews-track .review-card {
-            flex: 0 0 320px;
-            scroll-snap-align: start;
-        }
-
-        @media (max-width: 640px) {
-            .reviews-track .review-card {
-                flex: 0 0 280px;
-            }
-        }
-
-        .carousel-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background: white;
-            border: none;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-            cursor: pointer;
-            z-index: 10;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #10b981;
-            font-size: 20px;
-        }
-
-        .carousel-btn:hover {
-            background: #10b981;
-            color: white;
-            transform: translateY(-50%) scale(1.1);
-        }
-
-        .carousel-btn-prev {
-            left: 0;
-        }
-
-        .carousel-btn-next {
-            right: 0;
-        }
-
-        /* Яндекс.Карта */
-        .map-container {
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            height: 400px;
-        }
-
-        .map-container iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        /* Кнопка Яндекс.Карт */
-        .yandex-maps-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            background: linear-gradient(135deg, #FFCC00 0%, #FF0000 100%);
-            color: white;
-            font-weight: bold;
-            padding: 0.75rem 1.5rem;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.2);
-            text-decoration: none;
-        }
-
-        .yandex-maps-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.3);
-        }
-
-        .yandex-maps-btn i {
-            font-size: 1.25rem;
-        }
-
-        /* Кнопка Авито */
-        .avito-btn {
-            background: linear-gradient(135deg, #00AAFF 0%, #0088CC 100%);
-            transition: all 0.3s ease;
-        }
-
-        .avito-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(0, 170, 255, 0.3);
-        }
-
-        /* Кнопка Max */
-        .max-btn {
-            background: linear-gradient(135deg, #0088CC 0%, #006699 100%);
-            transition: all 0.3s ease;
-        }
-
-        .max-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(0, 136, 204, 0.3);
-        }
-
-        /* ИСПРАВЛЕНИЕ ДЛЯ МОБИЛЬНЫХ - поля ввода */
-        @media (max-width: 768px) {
-            .container {
-                padding-left: 0.75rem;
-                padding-right: 0.75rem;
-            }
-            
-            .photo-stack {
-                width: 100%;
-                max-width: 280px;
-            }
-            
-            .grid {
-                gap: 0.75rem;
-            }
-
-            #bookingForm {
-                width: 100%;
-                max-width: 100%;
-                padding: 0 0.5rem;
-                box-sizing: border-box;
-            }
-
-            #bookingForm > div {
-                width: 100%;
-                max-width: 100%;
-            }
-
-            /* ИСПРАВЛЕНИЕ: принудительно одинаковая ширина для всех полей */
-            #bookingForm input[type="date"],
-            #bookingForm input[type="number"],
-            #bookingForm select {
-                width: 100% !important;
-                max-width: 100% !important;
-                box-sizing: border-box !important;
-                padding: 0.75rem !important;
-                font-size: 14px !important;
-                border: 2px solid #e5e7eb !important;
-                border-radius: 0.5rem !important;
-                background-color: white !important;
-                appearance: none !important;
-                -webkit-appearance: none !important;
-                -moz-appearance: none !important;
-                display: block !important;
-            }
-
-            /* Специально для iOS Safari - убираем внутренние тени и стили */
-            #bookingForm input[type="date"]::-webkit-calendar-picker-indicator {
-                opacity: 0.5;
-            }
-
-            #bookingForm label {
-                font-size: 13px;
-                margin-bottom: 0.25rem;
-                display: block;
-            }
-
-            .bg-gray-100 {
-                overflow-x: hidden;
-                padding: 1rem !important;
-            }
-
-            #pricePerNight, #totalPrice {
-                font-size: 1.5rem !important;
-            }
-
-            #bookingForm button,
-            #bookingForm a {
-                padding: 0.75rem 0.5rem !important;
-                font-size: 14px !important;
-                word-wrap: break-word;
-                white-space: normal;
-            }
-        }
-
-        @media (max-width: 375px) {
-            #bookingForm input[type="date"],
-            #bookingForm input[type="number"],
-            #bookingForm select {
-                font-size: 13px !important;
-                padding: 0.6rem !important;
-            }
-            
-            .bg-gray-100 {
-                padding: 0.75rem !important;
-            }
-        }
-    </style>
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дом на Ольховой — гостевой дом в Тульском, Адыгея</title>
+<meta name="description" content="Дом целиком для 1–6 гостей в посёлке Тульском. Две комнаты, терраса и свой двор в 1 км от термальных источников «Псыгупс». Фотографии, цены и контакты хозяев.">
+<meta name="theme-color" content="#192e25">
+<link rel="icon" href="logo.svg"><link rel="preload" as="image" href="img/adygea.webp">
+<link rel="canonical" href="https://dom-na-olchovoy.github.io/guesthouse/">
+<meta property="og:title" content="Дом на Ольховой · Адыгея">
+<meta property="og:locale" content="ru_RU"><meta property="og:type" content="website">
+<meta property="og:description" content="Дом целиком до 6 гостей с крытой террасой и двором. В 15 минутах пешком от терм «Псыгупс».">
+<meta property="og:image" content="https://dom-na-olchovoy.github.io/guesthouse/cover.jpg"><meta property="og:url" content="https://dom-na-olchovoy.github.io/guesthouse/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LodgingBusiness","name":"Гостевой дом на Ольховой","url":"https://dom-na-olchovoy.github.io/guesthouse/","image":"https://dom-na-olchovoy.github.io/guesthouse/img/32.webp","telephone":"+79529795406","petsAllowed":true,"address":{"@type":"PostalAddress","streetAddress":"ул. Ольховая, 18","addressLocality":"Тульский","addressRegion":"Республика Адыгея","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":44.526138,"longitude":40.179868}}</script>
+<script defer src="settings.js"></script><link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
 </head>
-<body class="font-sans text-gray-800 bg-gray-50">
-
-    <!-- Навигация -->
-    <nav class="bg-white shadow-md fixed w-full z-50 transition-all duration-300" id="navbar">
-        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="text-2xl font-bold gradient-text">🏡 Дом на Ольховой</div>
-            <div class="hidden md:flex space-x-8">
-                <a href="#about" class="hover:text-green-600 transition font-medium">О доме</a>
-                <a href="#gallery" class="hover:text-green-600 transition font-medium">Фото</a>
-                <a href="#reviews" class="hover:text-green-600 transition font-medium">Отзывы</a>
-                <a href="#route" class="hover:text-green-600 transition font-medium">Маршрут</a>
-                <a href="#booking" class="btn-primary bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition font-medium">Забронировать</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Главный экран с слайд-шоу -->
-    <header class="hero-section">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <div class="max-w-3xl animate-fadeInUp">
-                <div class="inline-block bg-yellow-400 text-gray-900 px-4 py-1 rounded-full font-bold mb-4 text-sm animate-float">
-                    🏆 Официальный значок «Хорошее место 2026» от Яндекса
-                </div>
-                <h1 class="text-4xl md:text-6xl font-bold mb-6">Уютный гостевой дом в 1 км от термальных источников «Псыгупс»</h1>
-                <p class="text-xl mb-8">Идеальное место для семейного отдыха: тишина, комфорт и всё необходимое для вашего расслабления.</p>
-                <a href="#booking" class="btn-primary inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-full text-lg transition shadow-lg">
-                    Проверить свободные даты
-                </a>
-            </div>
-        </div>
-        <div class="slide-indicators" id="slideIndicators"></div>
-    </header>
-
-    <!-- О доме -->
-    <section id="about" class="py-20 container mx-auto px-6">
-        <h2 class="text-3xl font-bold text-center mb-12 scroll-reveal">Всё для вашего комфорта</h2>
-        <div class="grid md:grid-cols-2 gap-12 items-center">
-            <div class="scroll-reveal">
-                <ul class="space-y-4 text-lg">
-                    <li class="flex items-center hover-lift p-3 rounded-lg"><i class="fas fa-home text-green-600 w-8"></i> <span>Площадь дома 60 м² на участке 7 соток</span></li>
-                    <li class="flex items-center hover-lift p-3 rounded-lg"><i class="fas fa-bed text-green-600 w-8"></i> <span>2 изолированные комнаты, до 6 спальных мест</span></li>
-                    <li class="flex items-center hover-lift p-3 rounded-lg"><i class="fas fa-snowflake text-green-600 w-8"></i> <span>Кондиционер, Wi-Fi, ТВ, стиральная машина</span></li>
-                    <li class="flex items-center hover-lift p-3 rounded-lg"><i class="fas fa-utensils text-green-600 w-8"></i> <span>Полностью оборудованная кухня и мангальная зона</span></li>
-                    <li class="flex items-center hover-lift p-3 rounded-lg"><i class="fas fa-paw text-green-600 w-8"></i> <span>Можно с домашними питомцами (доплата 500 ₽)</span></li>
-                </ul>
-            </div>
-            <div class="scroll-reveal">
-                <div class="bg-green-50 p-6 rounded-xl">
-                    <h3 class="font-bold text-xl mb-4 text-green-700">📍 Расположение</h3>
-                    <p class="text-gray-700 mb-3">Республика Адыгея, Майкопский р-н, пос. Тульский, ул. Ольховая, 18</p>
-                    <div class="flex items-center text-sm text-gray-600">
-                        <i class="fas fa-walking mr-2"></i>
-                        <span>1 км до термального комплекса «Псыгупс»</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ГАЛЕРЕЯ ФОТОГРАФИЙ -->
-    <section id="gallery" class="py-20 bg-gradient-to-br from-gray-50 to-green-50">
-        <div class="container mx-auto px-6">
-            <h2 class="text-3xl font-bold text-center mb-4 scroll-reveal">Фотографии дома</h2>
-            <p class="text-center text-gray-600 mb-12 scroll-reveal">Наведите на категорию, чтобы увидеть все фото. Нажмите, чтобы открыть галерею.</p>
-            
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-12 mb-16" id="photoGallery">
-                <!-- Фотографии будут добавлены через JavaScript -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Отзывы (карусель) -->
-    <section id="reviews" class="py-20 bg-green-50">
-        <div class="container mx-auto px-6">
-            <h2 class="text-3xl font-bold text-center mb-4 scroll-reveal">Что говорят наши гости</h2>
-            <div class="text-center text-gray-600 mb-12 scroll-reveal">
-                Рейтинг <span class="font-bold text-green-700">5.0</span> на Авито (18 отзывов) и <span class="font-bold text-green-700">4.9</span> на Яндекс.Картах
-            </div>
-            
-            <div class="reviews-carousel scroll-reveal">
-                <button class="carousel-btn carousel-btn-prev" onclick="scrollReviews(-1)">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <button class="carousel-btn carousel-btn-next" onclick="scrollReviews(1)">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-                
-                <div class="reviews-track" id="reviewsTrack">
-                    <div class="review-card bg-white p-6 rounded-xl shadow-md">
-                        <div class="text-yellow-400 mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="text-gray-700 mb-4">"Очень понравилось! Домик замечательный, расположен в тихом месте, оснащён всем необходимым. Удобные кровати и самое главное — тишина."</p>
-                        <p class="font-bold text-sm text-gray-500">— Гость, февраль 2026</p>
-                    </div>
-                    <div class="review-card bg-white p-6 rounded-xl shadow-md">
-                        <div class="text-yellow-400 mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="text-gray-700 mb-4">"Андрей и Надежда встретили очень душевно. Всё чисто, есть всё для комфортного проживания. До термальных источников рукой подать."</p>
-                        <p class="font-bold text-sm text-gray-500">— Максим, январь 2026</p>
-                    </div>
-                    <div class="review-card bg-white p-6 rounded-xl shadow-md">
-                        <div class="text-yellow-400 mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="text-gray-700 mb-4">"Отличное место для семейного отдыха. Чисто, уютно, есть терраса. Рядом лес, дышится легко. Обязательно вернёмся!"</p>
-                        <p class="font-bold text-sm text-gray-500">— Елена, декабрь 2025</p>
-                    </div>
-                    <div class="review-card bg-white p-6 rounded-xl shadow-md">
-                        <div class="text-yellow-400 mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="text-gray-700 mb-4">"Приезжали на новогодние праздники. Дом тёплый, уютный, всё работало. Мангал на улице — огромный плюс. Хозяева всегда на связи."</p>
-                        <p class="font-bold text-sm text-gray-500">— Сергей и Ольга, январь 2026</p>
-                    </div>
-                    <div class="review-card bg-white p-6 rounded-xl shadow-md">
-                        <div class="text-yellow-400 mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="text-gray-700 mb-4">"Отдыхали с собакой — приняли отлично, за небольшую доплату. Дом просторный, собака бегала по участку. До Псыгупс дошли пешком за 15 минут."</p>
-                        <p class="font-bold text-sm text-gray-500">— Анна, ноябрь 2025</p>
-                    </div>
-                    <div class="review-card bg-white p-6 rounded-xl shadow-md">
-                        <div class="text-yellow-400 mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="text-gray-700 mb-4">"Всё соответствует фото и описанию. Чистое постельное белье, полотенца, средства гигиены — всё как в хорошем отеле. Wi-Fi работает отлично."</p>
-                        <p class="font-bold text-sm text-gray-500">— Дмитрий, октябрь 2025</p>
-                    </div>
-                    <div class="review-card bg-white p-6 rounded-xl shadow-md">
-                        <div class="text-yellow-400 mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="text-gray-700 mb-4">"Второй раз приезжаем и точно вернёмся ещё. Тихое место, свежий воздух, рядом лес. Идеально, чтобы отдохнуть от городской суеты. Спасибо хозяевам!"</p>
-                        <p class="font-bold text-sm text-gray-500">— Ирина и Павел, сентябрь 2025</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Маршрут с Яндекс.Картой -->
-    <section id="route" class="py-20 container mx-auto px-6">
-        <h2 class="text-3xl font-bold text-center mb-12 scroll-reveal">Как добраться до «Псыгупс»</h2>
-        <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12 flex flex-col md:flex-row gap-8 items-center scroll-reveal">
-            <div class="md:w-1/2 w-full">
-                <div class="map-container">
-                    <iframe src="https://yandex.ru/map-widget/v1/?ll=40.179868%2C44.526138&z=17&l=map&pt=40.179868,44.526138,pm2rdm" 
-                            allowfullscreen="true" 
-                            style="position:relative;">
-                    </iframe>
-                </div>
-                <p class="text-center text-sm text-gray-500 mt-3">
-                    <i class="fas fa-map-marker-alt text-red-500"></i> 
-                    пос. Тульский, ул. Ольховая, 18
-                </p>
-                
-                <div class="flex justify-center mt-4">
-                    <a href="https://yandex.ru/maps/?rtext=44.526138%2C40.179868~44.531452%2C40.169563&rtt=pedestrian" 
-                       target="_blank" 
-                       class="yandex-maps-btn">
-                        <i class="fas fa-route"></i>
-                        <span>Построить маршрут до «Псыгупс»</span>
-                        <i class="fas fa-external-link-alt text-sm"></i>
-                    </a>
-                </div>
-                <p class="text-center text-xs text-gray-400 mt-2">
-                    Откроется в новой вкладке Яндекс.Карт с готовым пешим маршрутом
-                </p>
-            </div>
-            <div class="md:w-1/2 space-y-6">
-                <div class="flex items-start hover-lift p-4 rounded-lg">
-                    <div class="bg-green-100 p-3 rounded-full mr-4"><i class="fas fa-walking text-green-600 text-xl"></i></div>
-                    <div>
-                        <h3 class="font-bold text-lg">Всего 1 км пешком (15 минут)</h3>
-                        <p class="text-gray-600">Комфортная прогулка по тихому поселку с асфальтированной дорогой до самого входа в термальный комплекс.</p>
-                    </div>
-                </div>
-                <div class="flex items-start hover-lift p-4 rounded-lg">
-                    <div class="bg-blue-100 p-3 rounded-full mr-4"><i class="fas fa-tree text-blue-600 text-xl"></i></div>
-                    <div>
-                        <h3 class="font-bold text-lg">Красивый лес рядом</h3>
-                        <p class="text-gray-600">Маршрут проходит рядом с живописным лесным массивом, где можно дышать свежим воздухом.</p>
-                    </div>
-                </div>
-                <div class="flex items-start hover-lift p-4 rounded-lg">
-                    <div class="bg-yellow-100 p-3 rounded-full mr-4"><i class="fas fa-store text-yellow-600 text-xl"></i></div>
-                    <div>
-                        <h3 class="font-bold text-lg">Инфраструктура по пути</h3>
-                        <p class="text-gray-600">Не нужно везти всё с собой: по дороге расположены продуктовые магазины и аптека.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Бронирование -->
-    <section id="booking" class="py-20 bg-gradient-to-br from-green-700 to-green-900 text-white">
-        <div class="container mx-auto px-6 max-w-4xl">
-            <h2 class="text-3xl font-bold text-center mb-8 scroll-reveal">Моментальное бронирование</h2>
-            <div class="bg-white text-gray-800 rounded-2xl shadow-2xl p-4 md:p-8 scroll-reveal">
-                <form id="bookingForm" class="space-y-4 md:space-y-6">
-                    <div class="grid md:grid-cols-2 gap-4 md:gap-6">
-                        <div class="w-full min-w-0">
-                            <label class="block text-sm font-bold mb-2">Дата заезда</label>
-                            <input type="date" id="checkin" class="w-full border-2 rounded-lg px-3 md:px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition" required>
-                        </div>
-                        <div class="w-full min-w-0">
-                            <label class="block text-sm font-bold mb-2">Дата выезда</label>
-                            <input type="date" id="checkout" class="w-full border-2 rounded-lg px-3 md:px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition" required>
-                        </div>
-                    </div>
-                    <div class="grid md:grid-cols-2 gap-4 md:gap-6">
-                        <div class="w-full min-w-0">
-                            <label class="block text-sm font-bold mb-2">Количество гостей (до 6)</label>
-                            <input type="number" id="guests" min="1" max="6" value="2" class="w-full border-2 rounded-lg px-3 md:px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition" required>
-                        </div>
-                        <div class="w-full min-w-0">
-                            <label class="block text-sm font-bold mb-2">Домашние животные?</label>
-                            <select id="pets" class="w-full border-2 rounded-lg px-3 md:px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition">
-                                <option value="0">Нет</option>
-                                <option value="500">Да (+500 ₽)</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div id="seasonalNotice" class="hidden seasonal-badge text-white p-4 rounded-lg text-center font-bold">
-                        🎄 Новогодние праздники! Специальный тариф: 10000 ₽/сутки
-                    </div>
-
-                    <div class="bg-gray-100 p-4 md:p-6 rounded-lg flex flex-col md:flex-row justify-between items-center gap-4">
-                        <div>
-                            <p class="text-sm text-gray-600">Стоимость за сутки:</p>
-                            <p class="text-2xl md:text-3xl font-bold text-green-700"><span id="pricePerNight">5000</span> ₽</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm text-gray-600">Итого за <span id="nightsCount">0</span> ночей:</p>
-                            <p class="text-3xl md:text-4xl font-bold text-gray-900"><span id="totalPrice">0</span> ₽</p>
-                        </div>
-                    </div>
-
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <button type="button" onclick="sendToWhatsApp()" class="btn-primary w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 md:py-4 rounded-lg text-base md:text-lg transition flex items-center justify-center gap-2 shadow-lg">
-                            <i class="fab fa-whatsapp text-xl md:text-2xl"></i> <span class="hidden sm:inline">Отправить заявку в </span>WhatsApp
-                        </button>
-
-                        <button type="button" onclick="sendToMax()" class="max-btn w-full text-white font-bold py-3 md:py-4 rounded-lg text-base md:text-lg transition flex items-center justify-center gap-2 shadow-lg">
-                            <i class="fas fa-comment text-xl md:text-2xl"></i> <span class="hidden sm:inline">Отправить заявку в </span>Max
-                        </button>
-                    </div>
-
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <a href="https://www.avito.ru/tulskiy/doma_dachi_kottedzhi/2-k._dom_60_m_2283776657" 
-                           target="_blank" 
-                           class="avito-btn w-full text-white font-bold py-3 md:py-4 rounded-lg text-base md:text-lg transition flex items-center justify-center gap-2 shadow-lg">
-                            <i class="fas fa-shopping-bag text-xl md:text-2xl"></i> <span class="hidden sm:inline">Забронировать через </span>Авито
-                        </a>
-                        
-                        <a href="https://yandex.ru/maps/org/gostevoy_dom_na_olkhovoy/165255008317/?ll=40.179837%2C44.526167&z=16" 
-                           target="_blank" 
-                           class="yandex-maps-btn w-full text-white font-bold py-3 md:py-4 rounded-lg text-base md:text-lg transition flex items-center justify-center gap-2 shadow-lg">
-                            <i class="fas fa-map-marked-alt text-xl md:text-2xl"></i> <span class="hidden sm:inline">Забронировать через </span>Яндекс.Карты
-                        </a>
-                    </div>
-
-                    <p class="text-xs text-center text-gray-500 mt-2">Выберите удобный способ: напишите нам в WhatsApp или Max, или забронируйте напрямую через Авито или Яндекс.Карты.</p>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- Футер -->
-    <footer class="bg-gray-900 text-gray-400 py-12">
-        <div class="container mx-auto px-6 text-center">
-            <p class="mb-4">📍 Республика Адыгея, Майкопский р-н, пос. Тульский, ул. Ольховая, 18</p>
-            <p class="mb-4">📞 +7 (952) 979-54-06 (Андрей и Надежда)</p>
-            <div class="mb-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="https://www.avito.ru/tulskiy/doma_dachi_kottedzhi/2-k._dom_60_m_2283776657" 
-                   target="_blank" 
-                   class="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 transition">
-                    <i class="fas fa-shopping-bag"></i> Авито
-                </a>
-                <a href="https://yandex.ru/maps/org/gostevoy_dom_na_olkhovoy/165255008317/?ll=40.179837%2C44.526167&z=16" 
-                   target="_blank" 
-                   class="inline-flex items-center gap-2 text-yellow-400 hover:text-yellow-300 transition">
-                    <i class="fas fa-map-marked-alt"></i> Яндекс.Карты
-                </a>
-            </div>
-            <p class="text-sm">© 2026 Гостевой дом на Ольховой. Все права защищены.</p>
-        </div>
-    </footer>
-
-    <!-- Модальное окно галереи -->
-    <div id="galleryModal" class="modal">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeModal()">✕</span>
-            <div class="modal-title" id="modalTitle"></div>
-            <img class="modal-image" id="modalImage" src="" alt="">
-            <span class="modal-nav modal-prev" onclick="changeImage(-1)">❮</span>
-            <span class="modal-nav modal-next" onclick="changeImage(1)">❯</span>
-            <div class="modal-counter" id="modalCounter"></div>
-        </div>
-    </div>
-
-    <script>
-        // СЛАЙД-ШОУ ДЛЯ ГЛАВНОГО ЭКРАНА
-        const heroSlides = [
-            "https://i.ibb.co/LDTxSMkr/3.webp",
-            "https://i.ibb.co/XrwJdfhc/image.jpg",
-            "https://i.ibb.co/B2Wm78Pn/image.jpg",
-            "https://i.ibb.co/QvgvjJhd/3.webp",
-            "https://i.ibb.co/84cjrBL3/2.jpg",
-            "https://i.ibb.co/d08F8QbM/2.webp"
-        ];
-
-        let currentSlide = 0;
-        let slideInterval;
-
-        function initHeroSlideshow() {
-            const heroSection = document.querySelector('.hero-section');
-            const indicatorsContainer = document.getElementById('slideIndicators');
-            
-            heroSlides.forEach((slide, index) => {
-                const slideDiv = document.createElement('div');
-                slideDiv.className = 'hero-slide';
-                slideDiv.style.backgroundImage = `url('${slide}')`;
-                if (index === 0) slideDiv.classList.add('active');
-                heroSection.insertBefore(slideDiv, heroSection.firstChild);
-            });
-
-            heroSlides.forEach((_, index) => {
-                const indicator = document.createElement('div');
-                indicator.className = 'slide-indicator';
-                if (index === 0) indicator.classList.add('active');
-                indicator.onclick = () => goToSlide(index);
-                indicatorsContainer.appendChild(indicator);
-            });
-
-            startSlideshow();
-        }
-
-        function goToSlide(index) {
-            const slides = document.querySelectorAll('.hero-slide');
-            const indicators = document.querySelectorAll('.slide-indicator');
-            
-            slides[currentSlide].classList.remove('active');
-            indicators[currentSlide].classList.remove('active');
-            
-            currentSlide = index;
-            
-            slides[currentSlide].classList.add('active');
-            indicators[currentSlide].classList.add('active');
-        }
-
-        function nextSlide() {
-            const nextIndex = (currentSlide + 1) % heroSlides.length;
-            goToSlide(nextIndex);
-        }
-
-        function startSlideshow() {
-            slideInterval = setInterval(nextSlide, 5000);
-        }
-
-        // ДАННЫЕ ГАЛЕРЕИ
-        const galleryData = {
-            "Комнаты": [
-                "https://i.ibb.co/QvBmTPTZ/1.webp",
-                "https://i.ibb.co/LdFsQs8s/2.webp",
-                "https://i.ibb.co/whmFMq9v/3.webp",
-                "https://i.ibb.co/1Fh1JH6/18.jpg"
-            ],
-            "Кухня": [
-                "https://i.ibb.co/Dfwxpy53/4.webp",
-                "https://i.ibb.co/xSdwPVsj/5.webp",
-                "https://i.ibb.co/0yG9KXpB/6.webp"
-            ],
-            "Санузел": [
-                "https://i.ibb.co/ksp4D3RS/7.webp",
-                "https://i.ibb.co/fd43P29d/8.webp"
-            ],
-            "Прихожая": [
-                "https://i.ibb.co/DH21NrtF/9.jpg"
-            ],
-            "Фасад дома": [
-                "https://i.ibb.co/Ng8XhB1R/10.webp"
-            ],
-            "Вокруг дома": [
-                "https://i.ibb.co/w120RPp/11.jpg",
-                "https://i.ibb.co/G3PQK3v8/12.jpg",
-                "https://i.ibb.co/9385t98d/13.webp",
-                "https://i.ibb.co/MyQK5498/14.webp",
-                "https://i.ibb.co/DfC8rbkT/15.webp",
-                "https://i.ibb.co/5hYxm0kL/16.webp"
-            ],
-            "Другое": [
-                "https://i.ibb.co/HfyWhpkL/17.webp"
-            ]
-        };
-
-        let currentCategory = '';
-        let currentImageIndex = 0;
-
-        function generateGallery() {
-            const galleryContainer = document.getElementById('photoGallery');
-            
-            Object.keys(galleryData).forEach(category => {
-                const photos = galleryData[category];
-                const stackHTML = `
-                    <div class="photo-stack scroll-reveal" onclick="openModal('${category}')">
-                        ${photos.slice(0, 4).map((photo, index) => `
-                            <div class="photo-stack-item" style="background-image: url('${photo}'); z-index: ${4 - index};"></div>
-                        `).join('')}
-                        <div class="photo-stack-label">${category} (${photos.length})</div>
-                    </div>
-                `;
-                galleryContainer.innerHTML += stackHTML;
-            });
-
-            initScrollReveal();
-        }
-
-        function openModal(category) {
-            currentCategory = category;
-            currentImageIndex = 0;
-            const modal = document.getElementById('galleryModal');
-            const modalTitle = document.getElementById('modalTitle');
-            
-            modalTitle.textContent = category;
-            updateModalImage();
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('galleryModal');
-            modal.classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-
-        function updateModalImage() {
-            const photos = galleryData[currentCategory];
-            const modalImage = document.getElementById('modalImage');
-            const modalCounter = document.getElementById('modalCounter');
-            
-            modalImage.src = photos[currentImageIndex];
-            modalCounter.textContent = `${currentImageIndex + 1} / ${photos.length}`;
-        }
-
-        function changeImage(direction) {
-            const photos = galleryData[currentCategory];
-            currentImageIndex += direction;
-            
-            if (currentImageIndex < 0) {
-                currentImageIndex = photos.length - 1;
-            } else if (currentImageIndex >= photos.length) {
-                currentImageIndex = 0;
-            }
-            
-            updateModalImage();
-        }
-
-        document.getElementById('galleryModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeModal();
-            }
-        });
-
-        document.addEventListener('keydown', function(e) {
-            const modal = document.getElementById('galleryModal');
-            if (!modal.classList.contains('active')) return;
-            
-            if (e.key === 'Escape') {
-                closeModal();
-            } else if (e.key === 'ArrowLeft') {
-                changeImage(-1);
-            } else if (e.key === 'ArrowRight') {
-                changeImage(1);
-            }
-        });
-
-        // КАРУСЕЛЬ ОТЗЫВОВ
-        function scrollReviews(direction) {
-            const track = document.getElementById('reviewsTrack');
-            const scrollAmount = 340;
-            track.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
-        }
-
-        window.addEventListener('load', () => {
-            calculatePrice();
-            generateGallery();
-            initHeroSlideshow();
-        });
-
-        // КАЛЬКУЛЯТОР БРОНИРОВАНИЯ
-        const checkin = document.getElementById('checkin');
-        const checkout = document.getElementById('checkout');
-        
-        const today = new Date().toISOString().split('T')[0];
-        checkin.min = today;
-        checkout.min = today;
-
-        const BASE_PRICE = 5000;
-        const SEASONAL_PRICE = 10000;
-
-        function isSeasonalPeriod(date) {
-            const month = date.getMonth();
-            const day = date.getDate();
-            
-            if (month === 11 && day >= 30) return true;
-            if (month === 0 && day <= 9) return true;
-            return false;
-        }
-
-        function calculatePrice() {
-            const inDate = new Date(checkin.value);
-            const outDate = new Date(checkout.value);
-            const petFee = parseInt(document.getElementById('pets').value) || 0;
-            const seasonalNotice = document.getElementById('seasonalNotice');
-            
-            let totalPrice = 0;
-            let isSeasonal = false;
-
-            if (inDate && outDate && outDate > inDate) {
-                const diffTime = Math.abs(outDate - inDate);
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-                
-                let currentDate = new Date(inDate);
-                let seasonalDays = 0;
-                let regularDays = 0;
-                
-                while (currentDate < outDate) {
-                    if (isSeasonalPeriod(currentDate)) {
-                        seasonalDays++;
-                        isSeasonal = true;
-                    } else {
-                        regularDays++;
-                    }
-                    currentDate.setDate(currentDate.getDate() + 1);
-                }
-                
-                totalPrice = (seasonalDays * SEASONAL_PRICE) + (regularDays * BASE_PRICE) + petFee;
-                
-                document.getElementById('nightsCount').innerText = diffDays;
-                document.getElementById('totalPrice').innerText = totalPrice.toLocaleString('ru-RU');
-                
-                if (isSeasonal) {
-                    seasonalNotice.classList.remove('hidden');
-                    document.getElementById('pricePerNight').innerText = `${BASE_PRICE}-${SEASONAL_PRICE}`;
-                } else {
-                    seasonalNotice.classList.add('hidden');
-                    document.getElementById('pricePerNight').innerText = BASE_PRICE;
-                }
-            } else {
-                document.getElementById('nightsCount').innerText = '0';
-                document.getElementById('totalPrice').innerText = '0';
-                seasonalNotice.classList.add('hidden');
-                document.getElementById('pricePerNight').innerText = BASE_PRICE;
-            }
-        }
-
-        checkin.addEventListener('change', calculatePrice);
-        checkout.addEventListener('change', calculatePrice);
-        document.getElementById('pets').addEventListener('change', calculatePrice);
-
-        // ФУНКЦИЯ ФОРМАТИРОВАНИЯ ДАТЫ: "2026-11-05" → "05.11.2026"
-        function formatDate(dateString) {
-            if (!dateString) return '';
-            const parts = dateString.split('-');
-            // parts[0] = год, parts[1] = месяц, parts[2] = день
-            return `${parts[2]}.${parts[1]}.${parts[0]}`;
-        }
-
-        // ОТПРАВКА В WHATSAPP
-        function sendToWhatsApp() {
-            const inDate = checkin.value;
-            const outDate = checkout.value;
-            const guests = document.getElementById('guests').value;
-            const total = document.getElementById('totalPrice').innerText;
-            
-            if (!inDate || !outDate) {
-                alert('Пожалуйста, выберите даты заезда и выезда');
-                return;
-            }
-
-            const phone = '79529795406'; 
-            // Форматируем даты в формат ДД.ММ.ГГГГ
-            const formattedCheckin = formatDate(inDate);
-            const formattedCheckout = formatDate(outDate);
-            
-            const message = `Здравствуйте! Хочу забронировать гостевой дом на Ольховой.%0A📅 Заезд: ${formattedCheckin}%0A📅 Выезд: ${formattedCheckout}%0A👥 Гостей: ${guests}%0A💰 Итого: ${total} ₽.%0AПодтвердите, пожалуйста, наличие мест.`;
-            
-            window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
-        }
-
-        // ОТПРАВКА В MAX (ТОЛЬКО МОБИЛЬНОЕ ПРИЛОЖЕНИЕ)
-        function sendToMax() {
-            const inDate = checkin.value;
-            const outDate = checkout.value;
-            const guests = document.getElementById('guests').value;
-            const total = document.getElementById('totalPrice').innerText;
-            
-            if (!inDate || !outDate) {
-                alert('Пожалуйста, выберите даты заезда и выезда');
-                return;
-            }
-
-            const phone = '79529795406'; 
-            // Форматируем даты в формат ДД.ММ.ГГГГ
-            const formattedCheckin = formatDate(inDate);
-            const formattedCheckout = formatDate(outDate);
-            
-            const message = `Здравствуйте! Хочу забронировать гостевой дом на Ольховой.%0A📅 Заезд: ${formattedCheckin}%0A📅 Выезд: ${formattedCheckout}%0A👥 Гостей: ${guests}%0A💰 Итого: ${total} ₽.%0AПодтвердите, пожалуйста, наличие мест.`;
-            
-            const encodedMessage = encodeURIComponent(message);
-            window.location.href = `max://chat/${phone}?text=${encodedMessage}`;
-        }
-
-        // АНИМАЦИИ ПРИ СКРОЛЛЕ
-        function initScrollReveal() {
-            const reveals = document.querySelectorAll('.scroll-reveal');
-            
-            function revealOnScroll() {
-                reveals.forEach(element => {
-                    const elementTop = element.getBoundingClientRect().top;
-                    const elementVisible = 150;
-                    
-                    if (elementTop < window.innerHeight - elementVisible) {
-                        element.classList.add('active');
-                    }
-                });
-            }
-            
-            window.addEventListener('scroll', revealOnScroll);
-            revealOnScroll();
-        }
-
-        // ЭФФЕКТ НАВБАРА ПРИ СКРОЛЛЕ
-        window.addEventListener('scroll', () => {
-            const navbar = document.getElementById('navbar');
-            if (window.scrollY > 100) {
-                navbar.classList.add('shadow-lg');
-                navbar.style.padding = '0.5rem 0';
-            } else {
-                navbar.classList.remove('shadow-lg');
-                navbar.style.padding = '1rem 0';
-            }
-        });
-
-        // ПЛАВНАЯ ПРОКРУТКА
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="call" viewBox="0 0 24 24"><path d="M7 3H4Q1 4 4 11q3 7 10 9.5t7-2v-2l-5-2.7-2.4 2Q10 14 8 10l2-2.5Z"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="leaf" viewBox="0 0 26 52" fill="currentColor" stroke="none">
+<path d="M24 50Q-3 34 14 7Q-1 35 25 49ZM12 14Q10 7 19 1q-1 9-7 13M9 21Q3 16 7 8q4 6 2 13M7 29Q0 25 1 17q6 5 6 12M9 37Q0 35 0 27q6 3 9 10M14 44Q4 44 3 37q7 1 11 7M22 49Q13 53 9 46q8-1 13 3M10 23Q11 15 18 13q-2 7-8 10M9 31q0-8 7-10-1 7-7 10M12 38q-3-7 4-12 0 8-4 12M18 45q-6-5-2-12 4 5 2 12"/></symbol>
+</defs></svg>
+<header>
+<a class="brand" href="#top" aria-label="Дом на Ольховой, начало"><img src="logo.svg" alt=""><span>На Ольховой<small>ГОСТЕВОЙ ДОМ</small></span></a>
+<nav id="menu"><button type="button" id="navTrip">Начать поездку <svg aria-hidden="true"><use href="#arrow"/></svg></button><a href="#about">О доме</a><a href="#gallery">Галерея</a><a href="#springs">Псыгупс</a><a href="#trips">Маршруты</a><a href="#reviews">Отзывы</a><a href="#route">Контакты</a></nav>
+<div class="tools"><a class="phone" href="tel:+79529795406" aria-label="Позвонить хозяевам"><svg><use href="#call"/></svg><span>+7 952 979-54-06</span></a>
+<button class="outline" data-book>Выбрать даты</button>
+<button id="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><i></i><i></i></button></div>
+</header>
+<main>
+<section id="top">
+<div class="stage">
+<div class="scene"><img class="active" decoding="async" src="img/adygea.webp" alt="Иллюстрация горного пейзажа Адыгеи" fetchpriority="high"><img alt=""></div>
+<div class="haze"></div><div class="intro">
+<a class="kicker" href="#route"><svg><use href="#pin"/></svg>Адыгея <b></b> посёлок Тульский</a>
+<h1>Дом <em>на</em> Ольховой</h1>
+<p>Весь дом для вас <i>·</i> 60 м² <i>·</i> до&nbsp;6&nbsp;гостей <i>·</i> <span id="fromPrice">от 5 000 ₽ за ночь</span></p>
+<div class="actions"><button class="pill" data-book><svg><use href="#cal"/></svg>Выбрать даты</button><a class="outline" href="#about">Посмотреть дом</a></div>
+</div>
+<div class="base">
+<a class="award" data-map target="_blank" rel="noopener"><svg><use href="#leaf"/></svg><span>Хорошее место<small>Яндекс Карты · 2026</small></span><svg><use href="#leaf"/></svg></a>
+<a class="down" href="#about" aria-label="Начать поездку"><svg><use href="#arrow"/></svg></a>
+<div class="heroControls"><span class="meter" aria-live="polite"><span id="current">01</span><i></i>05</span><div id="heroNav"></div></div>
+</div>
+<div class="tripScene" aria-hidden="true">
+<div class="horizon"></div>
+<div class="land"><img fetchpriority="low" src="img/approach.webp" alt="" decoding="async"><img id="skyline" alt=""><i id="cityPost"></i><span id="cityBoard"></span></div>
+<div class="motor" aria-hidden="true"><div class="beam"></div><svg viewBox="0 0 270 138" class="carbody">
+<ellipse cx="136" cy="127" rx="131" ry="7" fill="#061410" opacity=".66"/>
+<g stroke="#192320" stroke-width="3" stroke-linejoin="round">
+<rect x="4" y="58" width="23" height="46" rx="7" fill="#151c1c"/>
+<path d="M37 37V24H155V37M58 25V35M134 25V35" fill="none"/>
+<rect x="53" y="8" width="49" height="16" rx="5" fill="#b0512d"/>
+<rect x="103" y="5" width="40" height="19" rx="4" fill="#9c774d"/>
+<path d="M61 8V24M94 8V24M110 6V24M136 6V24" stroke="#382d23"/>
+<path fill="#21312e" d="M16 68H249V114H20Z"/>
+<path fill="#dc6a2a" d="M14 101V69L24 36Q25 32 34 32H157Q164 32 170 39L195 68L247 73Q254 74 255 82V103L244 107H235Q229 80 207 80Q180 80 179 110H85Q84 80 56 80Q31 80 28 107H15Z"/>
+<path fill="#f3e7c2" d="M20 43L24 35Q25 31 34 31H158Q165 31 170 39L176 45H23Z"/>
+<path fill="#35504d" d="M32 44H70V68H26ZM80 44H119V68H80ZM129 44H159L181 68H129Z"/>
+<path fill="#95aaa0" opacity=".65" d="M40 46H53L34 65H29ZM94 46H115L96 66H79ZM150 46H159L163 50L145 66H131Z" stroke="none"/>
+<path d="M73 87V72M122 72V106H82M178 72V97" stroke-width="1.5" stroke="#7b3923" fill="none"/>
+<path d="M14 73H248" stroke="#ffbb65" stroke-width="2"/>
+<path d="M88 101H177" stroke="#934020" stroke-width="5"/>
+<path d="M75 110H186M241 105H263V111H232M7 105H30V111H7Z" stroke="#202522" stroke-width="6"/>
+<rect x="246" y="79" width="10" height="13" rx="2" fill="#fffac1" stroke-width="1"/>
+<path d="M16 77V90" stroke="#ff4a26" stroke-width="6"/>
+<path d="M84 79H94M133 79H143M175 69V61H184V67Z" stroke-linecap="round"/>
+<path d="M29 105L36 89Q40 83 46 83H70Q75 83 80 93L86 108M178 107L186 89Q189 83 195 83H220Q225 83 230 93L236 108" fill="none" stroke-width="7"/>
+</g></svg>
+<i class="wheel"></i><i class="wheel"></i></div>
+</div>
+<div class="driveText" inert>
+<div class="leg"><div class="label">По дороге на юг</div>
+<h2>Едем <em>в Адыгею</em></h2>
+<div class="from"><button id="origin" aria-label="Изменить город отправления" aria-haspopup="dialog"><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><svg><use href="#arrow"/></svg><span>Тульский</span></div></div>
+<div class="arrive"><div class="label">Посёлок Тульский</div><h2><em>Приехали!</em></h2><p>Улица Ольховая, 18</p></div>
+</div>
+<div class="driveFoot" inert><a id="originLink" target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span class="mapLong">Маршрут на карте</span><span class="mapShort">Карта</span></a><button type="button" id="playDrive" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path class="playMark" d="M10 8L16 12L10 16Z" fill="currentColor"/><path class="pauseMark" d="M10 8V16M14 8V16" stroke-width="2"/></svg><span>Поехали</span></button><a href="#about">К дому <span>↓</span></a></div>
+</div></section>
+<dialog id="originBox" aria-labelledby="originTitle">
+<button class="close" type="button" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+<h3 id="originTitle">Откуда едем?</h3>
+<p>Выберите город или впишите свой. Дорогу до дома можно открыть в Яндекс Картах.</p>
+<label for="town">Город отправления</label><input id="town" enterkeyhint="done" autocomplete="off" type="text" maxlength="70" placeholder="Например, Рязань"><div id="cities"></div>
+<button id="goCity" class="pill dark">Выбрать город <svg><use href="#arrow"/></svg></button>
+</dialog>
+<div class="atlas"><div class="launch" aria-hidden="true"></div><section class="wrap split" id="about">
+<div class="houseAlbum">
+<button id="albumImage" aria-label="Открыть фотографию дома"><img loading="lazy" src="img/32.webp" alt="Терраса с подвесным креслом"></button>
+<div class="albumFoot"><span id="albumTitle" aria-live="polite"></span><div id="albumArrows"></div></div>
+</div>
+<div class="copy reveal"><div class="label">О доме</div>
+<h2>Весь дом <br><em>только для вас</em></h2>
+<p>Утром можно позавтракать на крытой террасе, а вечером зажечь гирлянды и собраться за столом во дворе. До термальных источников «Псыгупс» — 15 минут пешком.</p>
+<div class="facts"><span><strong>60 м²</strong>площадь дома</span><span><strong>2</strong>комнаты</span><span><strong>до 6</strong>гостей</span></div>
+<details><summary>Где спят гости</summary><p>В спальне стоят двуспальная кровать и раскладное кресло. Во второй комнате — двуспальный раскладной диван и ещё одно раскладное кресло. В каждой комнате могут спать трое.</p></details><details><summary>Что есть в доме</summary><p>Две изолированные комнаты, кухня с посудой, ванная и стиральная машина. В доме есть кондиционер, телевизор и Wi-Fi. К приезду подготовим постельное бельё и полотенца.</p></details>
+<details><summary>Двор и терраса</summary><p>На участке в 7 соток есть крытая терраса с подвесным креслом и отдельное место для мангала. Дом и двор на время поездки остаются за вами.</p></details>
+<details><summary>Можно ли с питомцем?</summary><p>Да, доплата составит <span data-petfee>500 ₽</span> за весь срок проживания. Отметьте питомца при расчёте стоимости.</p></details>
+</div></section>
+<section id="gallery">
+<div class="wrap"><div class="label">Галерея</div><div class="row"><h2>Дом <em>в деталях</em></h2><div id="photoNav"></div></div>
+<div class="filters" aria-label="Разделы галереи"></div>
+<div class="photos"></div><div class="row caption"><span id="photoTitle" aria-live="polite"></span><button class="textLink" id="all">Все фотографии</button></div></div></section>
+<section id="booking" class="wrap book">
+<div class="label">Проживание</div><h2>Когда <em>приедете?</em></h2>
+<p class="times">Заезд с 12:00 <span>·</span> Выезд с 12:00 до 14:00</p>
+<div class="reservation">
+<div class="calendar">
+<div class="row month"><button aria-label="Предыдущий месяц"><svg><use href="#arrow"/></svg></button><h3 id="period" aria-live="polite"></h3><button aria-label="Следующий месяц"><svg><use href="#arrow"/></svg></button></div>
+<div class="week"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div><div id="days"></div>
+<div class="row hint"><span id="tip" role="status">Выберите день заезда</span><button id="reset" class="textLink">Сбросить</button></div>
+<p class="muted" id="notice"></p>
+</div>
+<div class="estimate"><h3>Стоимость за дом</h3>
+<div class="row dates2"><button id="arrival">Заезд<strong>Выбрать</strong></button><button id="leave">Выезд<strong>Выбрать</strong></button></div>
+<div class="row field">Гости вместе с детьми<div class="step"><button aria-label="Уменьшить число гостей">−</button><output id="guests">2</output><button aria-label="Увеличить число гостей">+</button></div></div>
+<label class="row field"><span>С питомцем (+<span data-petfee>500 ₽</span>)</span><input type="checkbox" id="pet"></label>
+<div id="amount" aria-live="polite"></div>
+<button class="pill dark" id="request">Выбрать заезд</button>
+<p class="muted">Свободные даты подтверждают Андрей и Надежда. При отмене предоплату возвращаем полностью.</p>
+</div></div>
+<dialog id="message" aria-labelledby="reqtitle"><button class="close" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+<h3 id="reqtitle">Запрос хозяевам</h3><p class="muted">Проверьте детали и отправьте сообщение в удобном мессенджере.</p>
+<form><label>Ваше имя<input id="guestName" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться"></label>
+<label>Комментарий<textarea id="comment" rows="2" maxlength="350" placeholder="Например, приедем с двумя детьми"></textarea></label>
+<div id="draft"></div><div class="send"><button class="pill" value="wa">WhatsApp</button><button class="pill" value="max">MAX</button></div>
+<p class="muted" id="sent" role="status">Для MAX нужно приложение. Если текст не подставился, скопируйте его.</p><div class="links"><button type="button" class="textLink" id="copy">Скопировать текст</button><a href="tel:+79529795406">Позвонить</a></div></form></dialog>
+</section>
+<section class="panorama" id="springs"><img src="img/20.jpg" alt="Термальные бассейны комплекса «Псыгупс»" loading="lazy"><div class="steam"></div><div class="wrap"><div class="label">В 1 км от дома</div><h2>Термальные источники<br><em>«Псыгупс»</em></h2><p>До входа в комплекс около 15 минут пешком. По дороге можно зайти в магазин или аптеку.</p><a class="pill" href="https://yandex.ru/maps/?rtext=44.526138%2C40.179868~44.531452%2C40.169563&rtt=pedestrian" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>Пеший маршрут</a></div></section>
+<section id="trips" aria-label="Поездки из Тульского">
+<div class="roadbook">
+<div id="spotScene"><img id="spotPhoto" alt="" loading="lazy"><div class="spotShade"></div></div>
+<div class="trailHead"><div class="label">Из дома в горы</div><button id="allStops" aria-haspopup="dialog">Все маршруты <svg viewBox="0 0 22 22"><path d="M3 5H19M3 11H19M3 17H19"/></svg></button></div>
+<div class="spotDetails">
+<div class="regionCopy"><div class="regionMeta"><span id="km"></span><span id="duration"></span></div>
+<h2 id="spotName"></h2>
+<p id="spotText"></p>
+<a class="pill" id="path" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>Построить маршрут</a></div>
+<div class="regionAlbum"><div id="photobar"></div>
+<div class="frameFoot"><a class="source" target="_blank" rel="noopener">Источник фото</a><button id="expandTrip" aria-label="Увеличить фотографию"><span></span><svg viewBox="0 0 24 24"><path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14"/></svg></button></div></div>
+</div>
+<div class="track"><div class="trackway"><div class="trackDone"></div></div></div>
+<div class="tripFoot"><div class="tripPaging"><b id="legNo">01</b><span>/ 06</span><div id="legArrows"></div></div>
+<a href="#reviews">К отзывам ↓</a></div>
+</div></section>
+<dialog id="allPlaces" aria-labelledby="listName"><button class="close" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+<h3 id="listName">Куда поедем?</h3><div id="stopList"></div><p>Расстояния и примерное время в пути от дома на машине по Яндекс Картам. Уточните обстановку на дороге перед выездом.</p></dialog>
+<section id="reviews">
+<div class="wrap">
+<div class="label">Отзывы гостей</div>
+<div class="scores"><a href="https://yandex.ru/maps/org/gostevoy_dom_na_olkhovoy/165255008317/reviews/" target="_blank" rel="noopener"><strong>4,9 ★</strong>Яндекс Карты<small>25 оценок · 24 отзыва</small></a><a data-avito target="_blank" rel="noopener"><strong>5,0 ★</strong>Авито<small>18 отзывов · по данным сайта дома</small></a></div>
+<div class="review" aria-live="polite"><blockquote></blockquote><p id="author"></p></div><div id="reviewNav"></div><span id="reviewCount"></span>
+<div class="links"><a href="https://yandex.ru/maps/org/gostevoy_dom_na_olkhovoy/165255008317/reviews/" target="_blank" rel="noopener">Читать все отзывы</a><a href="https://yandex.ru/maps/org/gostevoy_dom_na_olkhovoy/165255008317/gallery/" target="_blank" rel="noopener">Фото на Яндекс Картах</a><a href="https://yandex.ru/maps/org/gostevoy_dom_na_olkhovoy/165255008317/reviews/?add-review=true" target="_blank" rel="noopener">Оставить отзыв на Яндексе</a></div></div></section>
+<section class="wrap book faq" id="faq"><div><div class="label">Условия проживания</div><h2>Перед <em>поездкой</em></h2></div><div>
+<details open><summary>Когда можно заехать и выехать?</summary><p>Заезд с 12:00. Выезд с 12:00 до 14:00. Сообщите нам примерное время приезда, чтобы мы вас встретили.</p></details>
+<details><summary>Где поставить машину?</summary><p>Можно припарковаться на участке под навесом или на открытом месте. Перед домом есть ещё два парковочных места.</p></details>
+<details><summary>Можно ли с детьми?</summary><p>Принимаем детей любого возраста без доплаты. В доме могут разместиться до шести человек вместе с детьми.</p></details>
+<details><summary>Как расположены спальные места?</summary><p>В каждой из двух комнат можно разместиться втроём. В одной — двуспальная кровать и раскладное кресло, во второй — двуспальный диван и раскладное кресло.</p></details>
+<details><summary>Сколько стоит проживание с питомцем?</summary><p>Доплата за питомца — <span data-petfee>500 ₽</span> за всю поездку. Укажите его при выборе дат.</p></details>
+<details><summary>Как оформить бронь и внести предоплату?</summary><p>Выберите даты, укажите количество гостей и отправьте запрос. Когда мы подтвердим даты, договоримся о предоплате. Для всех гостей она составляет <span data-deposit>15%</span> от стоимости проживания в доме.</p><p id="security" hidden></p><a id="pay" class="textLink" hidden target="_blank" rel="noopener">Внести предоплату после подтверждения</a></details>
+<details><summary>Что будет при отмене?</summary><p>Предоплату возвращаем полностью. Пожалуйста, предупредите об отмене заранее, по возможности за семь дней до заезда.</p></details></div></section>
+<section id="route" class="wrap split"><div class="copy reveal"><div class="label">Как добраться</div><h2>Ольховая, <em>18</em></h2>
+<p>Республика Адыгея, Майкопский район,<br>посёлок Тульский, ул. Ольховая, 18</p>
+<a class="pill dark" href="https://yandex.ru/maps/?rtext=~44.526138,40.179868&rtt=auto" target="_blank" rel="noopener">Маршрут до дома</a><a class="textLink" data-map target="_blank" rel="noopener">Открыть в Яндекс Картах</a>
+<div id="contacts"><h3>Андрей и Надежда</h3><a href="tel:+79529795406">+7 (952) 979-54-06</a>
+<div class="links"><a href="https://wa.me/79529795406" target="_blank" rel="noopener">WhatsApp</a><a href="max://chat/79529795406">MAX</a><a data-avito target="_blank" rel="noopener">Авито</a></div>
+</div></div>
+<div class="map"><iframe title="Гостевой дом на Ольховой на Яндекс Картах" loading="lazy" src="https://yandex.ru/map-widget/v1/?ll=40.179868%2C44.526138&amp;z=17&amp;l=map&amp;pt=40.179868,44.526138,pm2rdm" allowfullscreen></iframe></div>
+</section>
+</div></main><div id="rover" aria-hidden="true"><div class="lamps"></div>
+<svg viewBox="0 0 270 138" xmlns="http://www.w3.org/2000/svg">
+<g stroke="#152320" stroke-width="3" stroke-linejoin="round">
+<rect x="7" y="34" width="21" height="70" rx="8" fill="#222826"/>
+<rect x="16" y="10" width="238" height="118" rx="19" fill="#171f1e"/>
+<rect x="19" y="14" width="238" height="110" rx="15" fill="#e77132"/>
+<path d="M37 18H230L244 26H30ZM30 113H234L240 120H36" fill="#ffe1a5" stroke="none"/>
+<path d="M27 29L161 22Q205 21 207 36V104Q204 115 162 116L26 109Z" fill="#193332"/>
+<path d="M175 28L195 34L184 108H171ZM60 26H100V110H60Z" fill="#4a6661" stroke="none"/>
+<rect x="31" y="24" width="130" height="90" rx="11" fill="#fff1d2"/>
+<path fill="#f5893a" stroke="#b64d24" d="M208 32H242Q252 32 252 42V97Q251 106 244 106H208Z"/>
+<path stroke="#ffb05f" d="M212 39H244M212 98H244"/>
+<path fill="#242b28" d="M180 24L168 7Q169 -2 180 4L190 24ZM180 114L168 131Q169 140 180 134L190 114Z"/>
+<path stroke="#ffecb7" stroke-width="9" d="M254 31V45M254 93V107"/>
+<path stroke="#d52c11" stroke-width="7" d="M21 31V46M21 92V107"/>
+<rect x="47" y="29" width="98" height="80" rx="4" fill="#3a3933"/>
+<path stroke="#978e75" d="M51 40H141M51 56H141M51 71H141M51 84H141M51 99H141"/>
+<rect x="53" y="34" width="49" height="69" rx="7" fill="#b85128"/>
+<rect x="103" y="37" width="37" height="63" rx="6" fill="#b18554"/>
+<path stroke="#4e3729" stroke-width="5" d="M62 33V104M94 33V104M111 37V101M132 37V101"/>
+</g></svg></div><button id="resume" hidden>Остановить поездку</button>
+<div class="dock"><a href="tel:+79529795406"><svg><use href="#call"/></svg>Позвонить</a><button class="pill" data-book>Выбрать даты</button></div><footer><a href="#top"><img src="logo.svg" alt="Наверх"></a>© Дом на Ольховой<button data-book class="outline">Выбрать даты</button></footer>
+<dialog id="viewer" aria-label="Просмотр фотографий"><button class="close" aria-label="Закрыть"><svg><use href="#x"/></svg></button><button id="toGrid">Все фото</button><div id="grid"></div><div id="zoom"><div class="backdrop"></div><img alt="" title="Увеличить"><div class="row"><span id="counter"></span><div id="zoomNav"></div></div></div></dialog>
+<script defer src="calendar.js"></script></body></html>
