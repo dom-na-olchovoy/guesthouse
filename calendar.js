@@ -17,8 +17,10 @@ function quote(a,b,pet){
  if(!a||!b||b<=a||a<today()||cfg.blocked.some(([u,v])=>a<v&&b>u))return null;
  let fees=new Map(),sum=0;
  for(let d=a;d<b;d=add(d,1)){let cost=tariff(d);fees.set(cost,(fees.get(cost)||0)+1);sum+=cost}
- const pre=Math.round(sum*cfg.deposit)/100,total=sum+(pet?cfg.pet:0);
- return {total,pre,left:Math.round((total-pre)*100)/100,nights:(Date.parse(b)-Date.parse(a))/DAY,fees};
+ const nights=(Date.parse(b)-Date.parse(a))/DAY;
+ const petFee=pet?cfg.pet*nights:0;
+ const pre=Math.round(sum*cfg.deposit)/100,total=sum+petFee;
+ return {total,pre,left:Math.round((total-pre)*100)/100,nights,petFee,fees};
 }
 function phrase(n){return n+' '+(n%100>=11&&n%100<=14?'ночей':n%10===1?'ночь':n%10>=2&&n%10<=4?'ночи':'ночей')}
 let start='',end='',viewMonth=month(today()),active=false;
@@ -73,8 +75,8 @@ function update(){
  request.textContent=q?'Подготовить запрос':start?'Выбрать выезд':'Выбрать заезд';
  if(!q){$('#amount').innerHTML='<p>'+(start?'Укажите дату выезда для расчёта.':'Выберите даты в календаре.')+'</p><small>За детей доплаты нет. Предоплата — '+cfg.deposit+'% за дом.</small>';return}
  const items=Array.from(q.fees,([cost,n])=>n+' × '+money(cost));
- if(pet.checked)items.push(money(cfg.pet)+' за питомца');
- $('#amount').innerHTML='<small>'+items.join(' + ')+'</small><div class="row"><span>За '+phrase(q.nights)+'</span><strong>'+money(q.total)+'</strong></div><p class="row"><span>Предоплата '+cfg.deposit+'% за дом</span><b>'+money(q.pre)+'</b></p><p class="row"><span>Остаток</span><b>'+money(q.left)+'</b></p>';
+ const extra=pet.checked?'<small>Питомец — '+q.nights+' × '+money(cfg.pet)+' = '+money(q.petFee)+'</small>':'';
+ $('#amount').innerHTML='<small>'+items.join(' + ')+'</small>'+extra+'<div class="row"><span>За '+phrase(q.nights)+'</span><strong>'+money(q.total)+'</strong></div><p class="row"><span>Предоплата '+cfg.deposit+'% за дом</span><b>'+money(q.pre)+'</b></p><p class="row"><span>Остаток</span><b>'+money(q.left)+'</b></p>';
 }
 prev.onclick=()=>{viewMonth=shift(viewMonth,-1);render()};
 next.onclick=()=>{viewMonth=shift(viewMonth,1);render()};
@@ -93,7 +95,7 @@ const contact=$('#guestName'),note=$('#comment'),draft=$('#draft'),sent=$('#sent
 function message(){
  const q=quote(start,end,pet.checked);
  if(!q)return '';
- return ['Здравствуйте!'+(contact.value.trim()?' Меня зовут '+contact.value.trim()+'.':''),'Свободен ли дом на Ольховой с '+format(start)+' по '+format(end)+'?',phrase(q.nights)+', гостей — '+guests.value+(pet.checked?', с питомцем.':'.'),'Итого '+money(q.total)+', предоплата '+money(q.pre)+', остаток '+money(q.left)+'.',note.value.trim()].filter(Boolean).join('\n')
+ return ['Здравствуйте!'+(contact.value.trim()?' Меня зовут '+contact.value.trim()+'.':''),'Свободен ли дом на Ольховой с '+format(start)+' по '+format(end)+'?',phrase(q.nights)+', всего гостей — '+guests.value+'.',pet.checked?'Приезжаем с питомцем. Доплата — '+q.nights+' × '+money(cfg.pet)+' = '+money(q.petFee)+'.':'','Итого '+money(q.total)+', предоплата '+money(q.pre)+', остаток '+money(q.left)+'.',note.value.trim()].filter(Boolean).join('\n')
 }
 function prepare(){draft.textContent=message();$('#copy').textContent='Скопировать текст'}
 request.onclick=()=>{
@@ -119,6 +121,7 @@ $('form').onsubmit=async e=>{
  }else window.open('https://wa.me/79529795406?text='+encodeURIComponent(msg),'_blank','noopener')
 };
 $$('[data-petfee]').forEach(s=>s.textContent=money(cfg.pet));
+$$('[data-petexample]').forEach(s=>s.textContent=money(cfg.pet*3));
 $$('[data-deposit]').forEach(s=>s.textContent=cfg.deposit+'%');
 const min=Math.min(cfg.base,cfg.holiday,...cfg.rates.filter(r=>r[1]>today()).map(r=>r[2]));
 $('#fromPrice').textContent='от '+money(min)+' за ночь';
