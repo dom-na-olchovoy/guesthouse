@@ -23,7 +23,7 @@ function quote(a,b,pet){
  return {total,pre,left:Math.round((total-pre)*100)/100,nights,petFee,fees};
 }
 function phrase(n){return n+' '+(n%100>=11&&n%100<=14?'ночей':n%10===1?'ночь':n%10>=2&&n%10<=4?'ночи':'ночей')}
-let start='',end='',viewMonth=month(today()),active=false;
+let start='',end='',viewMonth=month(today());
 const days=$('#days'),guests=$('#guests'),pet=$('#pet'),request=$('#request'),dialog=$('#message');
 const [prev,next]=$$('.month button'), [less,more]=$$('.step button');
 const head=$('#period'),tip=$('#tip'),from=$('#arrival'),to=$('#leave');
@@ -129,17 +129,6 @@ $('#notice').textContent='Цены в рублях за ночь. С 30 дека
 if(cfg.security){$('#security').hidden=false;$('#security').textContent=cfg.security}
 if(cfg.payment&&/^https:\/\//.test(cfg.payment)){$('#pay').hidden=false;$('#pay').href=cfg.payment}
 if(cfg.max&&/^https:\/\//.test(cfg.max))$('a[href^="max:"]').href=cfg.max;
-function track(goal){if(active)window.ym(Number(cfg.counter),'reachGoal',goal)}
-if(/^[1-9]\d{3,12}$/.test(cfg.counter)&&location.protocol==='https:'){
- const ask=document.createElement('aside');ask.className='consent';ask.innerHTML='Разрешить Яндекс Метрике собирать статистику посещений?<button>Разрешить</button><button>Отказаться</button>';
- function enable(){
-  if(active)return;active=true;window.ym=function(){(window.ym.a=window.ym.a||[]).push(arguments)};ym.l=Date.now();
-  const s=document.createElement('script');s.async=true;s.src='https://mc.yandex.ru/metrika/tag.js';document.head.append(s);
-  ym(Number(cfg.counter),'init',{clickmap:false,trackLinks:false,webvisor:false,accurateTrackBounce:true})
- }
- let consent;try{consent=localStorage.getItem('olh-consent')}catch{}
- if(consent==='yes')enable();else if(!consent)document.body.append(ask);
- ask.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{try{localStorage.setItem('olh-consent',i?'no':'yes')}catch{}ask.remove();if(!i)enable()});
-}
+function track(goal){window.olhTrack?.(goal)}
 render()
 })();
